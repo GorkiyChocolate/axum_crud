@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: axum-crud
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: axum-crud
+  template:
+    metadata:
+      name: axum-crud
+      labels:
+        app: axum-crud
+    spec:
+      containers:
+      - name: backend
+        image: ghcr.io/example/axum-crud:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: DATABASE_URL
+          value: postgres://app:app_password@postgres:5432/axum_crud

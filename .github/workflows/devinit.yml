@@ -1,0 +1,35 @@
+name: DevInit
+on:
+  pull_request:
+    branches:
+    - main
+  push:
+    branches:
+    - main
+  workflow_dispatch: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    - name: Build
+      run: cargo build --locked
+  docker:
+    runs-on: ubuntu-latest
+    needs:
+    - test
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    - name: Build image
+      run: docker build -f Dockerfile -t ghcr.io/example/axum-crud:latest .
+  test:
+    runs-on: ubuntu-latest
+    needs:
+    - build
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    - name: Test
+      run: cargo test --locked

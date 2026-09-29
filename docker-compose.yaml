@@ -1,0 +1,31 @@
+services:
+  backend:
+    image: ghcr.io/example/axum-crud:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+    - 8000:8000
+    environment:
+    - DATABASE_URL=postgres://app:app_password@db:5432/axum_crud
+    depends_on:
+    - db
+    restart: unless-stopped
+    labels:
+      com.devinit.description: Axum CRUD API
+  db:
+    image: postgres:16
+    ports:
+    - 5434:5432
+    environment:
+    - POSTGRES_USER=app
+    - POSTGRES_PASSWORD=app_password
+    - POSTGRES_DB=axum_crud
+    volumes:
+    - pg_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    labels:
+      com.devinit.description: PostgreSQL database for the Axum CRUD API
+
+volumes:
+  pg_data:

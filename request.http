@@ -1,0 +1,118 @@
+// requests.http
+@baseUrl = http://localhost:8000
+###
+GET {{baseUrl}}/
+
+HTTP/1.1 200  - OK
+content-type: text/plain; charset=utf-8
+content-length: 4
+connection: close
+date: Tue, 30 Jun 2026 16:41:15 GMT
+###
+GET {{baseUrl}}/users
+
+HTTP/1.1 200  - OK
+content-type: application/json
+content-length: 2
+connection: close
+date: Tue, 30 Jun 2026 16:41:21 GMT
+###
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+    "name": "Alice Smith",
+    "email": "alice@example.com"
+}
+
+HTTP/1.1 500  - Internal Server Error
+connection: close
+content-length: 0
+date: Tue, 30 Jun 2026 16:44:28 GMT
+###
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+    "name": "Bob Jones",
+    "email": "bob@example.com"
+}
+
+HTTP/1.1 201  - Created
+content-type: application/json
+content-length: 53
+connection: close
+date: Tue, 30 Jun 2026 16:41:27 GMT
+###
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+    "name": "Charlie Day",
+    "email": "charlie@example.com"
+}
+
+HTTP/1.1 201  - Created
+content-type: application/json
+content-length: 59
+connection: close
+date: Tue, 30 Jun 2026 16:41:29 GMT
+###
+GET {{baseUrl}}/users
+
+HTTP/1.1 200  - OK
+content-type: application/json
+content-length: 173
+connection: close
+date: Tue, 30 Jun 2026 16:41:31 GMT
+###
+GET {{baseUrl}}/users/1
+
+HTTP/1.1 404  - Not Found
+connection: close
+content-length: 0
+date: Tue, 30 Jun 2026 16:44:17 GMT
+###
+GET {{baseUrl}}/users/9999
+
+HTTP/1.1 404  - Not Found
+connection: close
+content-length: 0
+date: Tue, 30 Jun 2026 16:44:15 GMT
+###
+# Note: Ensure your backend handles PUT or PATCH for updates
+PUT {{baseUrl}}/users/2
+Content-Type: application/json
+
+{
+    "name": "Bob James",
+    "email": "bobjames@example.com"
+}
+
+HTTP/1.1 404  - Not Found
+connection: close
+content-length: 0
+date: Tue, 30 Jun 2026 16:44:09 GMT
+###
+GET {{baseUrl}}/users
+
+HTTP/1.1 200  - OK
+content-type: application/json
+content-length: 173
+connection: close
+date: Tue, 30 Jun 2026 16:41:54 GMT
+###
+DELETE {{baseUrl}}/users/3
+
+HTTP/1.1 404  - Not Found
+connection: close
+content-length: 0
+date: Tue, 30 Jun 2026 16:44:05 GMT
+###
+GET {{baseUrl}}/users
+
+HTTP/1.1 200  - OK
+content-type: application/json
+content-length: 173
+connection: close
+date: Tue, 30 Jun 2026 16:41:58 GMT

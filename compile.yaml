@@ -1,0 +1,86 @@
+services:
+  - name: backend
+    description: Axum CRUD API
+    image: ghcr.io/example/axum-crud:latest
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgres://app:app_password@db:5432/axum_crud
+    depends_on:
+      - db
+    restart: unless-stopped
+  - name: db
+    description: PostgreSQL database for the Axum CRUD API
+    image: postgres:16
+    ports:
+      - "5434:5432"
+    environment:
+      - POSTGRES_USER=app
+      - POSTGRES_PASSWORD=app_password
+      - POSTGRES_DB=axum_crud
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+kubernetes:
+  apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: axum-crud
+  spec:
+    replicas: 1
+    selector:
+      matchLabels:
+        app: axum-crud
+    template:
+      metadata:
+        name: axum-crud
+        labels:
+          app: axum-crud
+      spec:
+        containers:
+          - name: backend
+            image: ghcr.io/example/axum-crud:latest
+            ports:
+              - containerPort: 8000
+
+cicd:
+  provider: github
+  triggers:
+    - type: push
+      branches:
+        - main
+    - type: pull_request
+      branches:
+        - main
+    - type: manual
+  jobs:
+    - name: build
+      runner: ubuntu-latest
+      steps:
+        - name: Checkout
+          action: checkout
+        - name: Build
+          action: run
+          command: cargo build --locked
+    - name: test
+      runner: ubuntu-latest
+      needs:
+        - build
+      steps:
+        - name: Checkout
+          action: checkout
+        - name: Test
+          action: run
+          command: cargo test --locked
+    - name: docker
+      runner: ubuntu-latest
+      needs:
+        - test
+      steps:
+        - name: Checkout
+          action: checkout
+        - name: Build image
+          action: docker_build
+          dockerfile: Dockerfile
+          image: ghcr.io/example/axum-crud:latest
